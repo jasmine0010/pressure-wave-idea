@@ -22,11 +22,14 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
     salt dissolves so the real amount of volume it adds is less than its original volume
     assuming 1000g salt water and dissolved salt takes up 60% of its original volume
     1000 / [(18/2.16)*0.6 + 982] ~= 1.0132 g/cm^3
+
+    NaCl molecule is 39.3% Na and 60.7% Cl by mass -> multiply by 0.018 for fraction in salt water
   */
   G4Material* freshWater = nist->FindOrBuildMaterial("G4_WATER");
-  G4Material* saltWater = new G4Material("SaltWater", 1.0132*g/cm3, 2);
+  G4Material* saltWater = new G4Material("SaltWater", 1.0132*g/cm3, 3);
   saltWater->AddMaterial(freshWater, 0.982);
-  saltWater->AddMaterial(nist->FindOrBuildMaterial("G4_SODIUM_CHLORIDE"), 0.018);
+  saltWater->AddElement(nist->FindOrBuildElement("Na"), 0.00708);
+  saltWater->AddElement(nist->FindOrBuildElement("Cl"), 0.01092);
 
   G4Material* glass = nist-> FindOrBuildMaterial("G4_Pyrex_Glass");
 
