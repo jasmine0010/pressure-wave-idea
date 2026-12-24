@@ -1,4 +1,4 @@
-// cmake --build ~/tanksim-build -j4 && cd ~/tanksim-build && ./tanksim run.mac
+// run: cmake --build ~/tanksim-build -j4 && cd ~/tanksim-build && ./tanksim run.mac
 
 #include "ActionInitialization.hh"
 #include "DetectorConstruction.hh"
