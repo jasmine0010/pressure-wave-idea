@@ -1,9 +1,9 @@
-#ifndef B1ACTIONINITIALIZATION_H
-#define B1ACTIONINITIALIZATION_H
+#ifndef TANKSIMACTIONINITIALIZATION_H
+#define TANKSIMACTIONINITIALIZATION_H
 
 #include "G4VUserActionInitialization.hh"
 
-namespace B1
+namespace TankSim
 {
 
 class ActionInitialization : public G4VUserActionInitialization

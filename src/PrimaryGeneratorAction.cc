@@ -8,7 +8,7 @@
 #include "G4SystemOfUnits.hh"
 #include "Randomize.hh"
 
-namespace B1
+namespace TankSim
 {
 
 PrimaryGeneratorAction::PrimaryGeneratorAction()

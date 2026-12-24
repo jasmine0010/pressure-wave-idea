@@ -5,7 +5,7 @@
 #include "RunAction.hh"
 #include "SteppingAction.hh"
 
-namespace B1
+namespace TankSim
 {
 
 void ActionInitialization::BuildForMaster() const

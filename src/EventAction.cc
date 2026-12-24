@@ -2,7 +2,7 @@
 
 #include "RunAction.hh"
 
-namespace B1
+namespace TankSim
 {
 
 EventAction::EventAction(RunAction* runAction) : fRunAction(runAction) {}

@@ -1,12 +1,12 @@
-#ifndef B1PRIMARYGENERATORACTION_H
-#define B1PRIMARYGENERATORACTION_H
+#ifndef TANKSIMPRIMARYGENERATORACTION_H
+#define TANKSIMPRIMARYGENERATORACTION_H
 
 #include "G4VUserPrimaryGeneratorAction.hh"
 
 class G4ParticleGun;
 class G4Event;
 
-namespace B1
+namespace TankSim
 {
 
 class PrimaryGeneratorAction : public G4VUserPrimaryGeneratorAction

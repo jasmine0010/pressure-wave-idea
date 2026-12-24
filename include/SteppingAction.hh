@@ -1,11 +1,11 @@
-#ifndef B1STEPPINGACTION_H
-#define B1STEPPINGACTION_H
+#ifndef TANKSIMSTEPPINGACTION_H
+#define TANKSIMSTEPPINGACTION_H
 
 #include "G4UserSteppingAction.hh"
 
 class G4Step;
 
-namespace B1
+namespace TankSim
 {
 
 class EventAction;

@@ -12,7 +12,7 @@
 #include "G4SystemOfUnits.hh"
 #include "G4UnitsTable.hh"
 
-namespace B1
+namespace TankSim
 {
 
 RunAction::RunAction()

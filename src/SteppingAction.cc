@@ -8,7 +8,7 @@
 #include "G4RunManager.hh"
 #include "G4Step.hh"
 
-namespace B1
+namespace TankSim
 {
 
 SteppingAction::SteppingAction(EventAction* eventAction) : fEventAction(eventAction) {}

@@ -1,12 +1,12 @@
-#ifndef B1DETECTORCONSTRUCTION_H
-#define B1DETECTORCONSTRUCTION_H
+#ifndef TANKSIMDETECTORCONSTRUCTION_H
+#define TANKSIMDETECTORCONSTRUCTION_H
 
 #include "G4VUserDetectorConstruction.hh"
 
 class G4VPhysicalVolume;
 class G4LogicalVolume;
 
-namespace B1
+namespace TankSim
 {
 
 class DetectorConstruction : public G4VUserDetectorConstruction

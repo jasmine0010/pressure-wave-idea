@@ -26,7 +26,7 @@ target_link_libraries(tanksim PRIVATE ${Geant4_LIBRARIES})
 
 #----------------------------------------------------------------------------
 # Copy all scripts to the build directory, i.e. the directory in which we
-# build B1. This is so that we can run the executable directly because it
+# build TankSim. This is so that we can run the executable directly because it
 # relies on these scripts being in the current working directory.
 #
 set(TANKSIM_SCRIPTS

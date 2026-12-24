@@ -1,12 +1,12 @@
-#ifndef B1EVENTACTION_H
-#define B1EVENTACTION_H
+#ifndef TANKSIMEVENTACTION_H
+#define TANKSIMEVENTACTION_H
 
 #include "G4UserEventAction.hh"
 #include "globals.hh"
 
 class G4Event;
 
-namespace B1
+namespace TankSim
 {
 
 class RunAction;

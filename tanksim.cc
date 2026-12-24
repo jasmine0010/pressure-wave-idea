@@ -9,7 +9,7 @@
 #include "G4UImanager.hh"
 #include "G4VisExecutive.hh"
 
-using namespace B1;
+using namespace TankSim;
 
 int main(int argc, char** argv)
 {

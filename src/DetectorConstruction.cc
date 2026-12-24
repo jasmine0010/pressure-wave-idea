@@ -6,33 +6,51 @@
 #include "G4PVPlacement.hh"
 #include "G4SystemOfUnits.hh"
 
-namespace B1
+namespace TankSim
 {
 
 G4VPhysicalVolume* DetectorConstruction::Construct()
 {
   G4NistManager* nist = G4NistManager::Instance();
+  
+  G4double wall = 5*mm;
+  G4double hx = 10*cm, hy = 8*cm, hz = 8*cm; // half lengths
+  G4double ix = hx - wall, iy = hy - wall, iz = hz - wall;
+  /*
+    18g salt per kg salt water stated in doc -> 18/1000=0.018 salt mass fraction, 1-0.018=0.982 water
 
-  G4double envSizeXY = 20 * cm, envSizeZ = 30 * cm;
-  G4Material* envMaterial = nist->FindOrBuildMaterial("G4_WATER");
+    salt dissolves so the real amount of volume it adds is less than its original volume
+    assuming 1000g salt water and dissolved salt takes up 60% of its original volume
+    1000 / [(18/2.16)*0.6 + 982] ~= 1.0132 g/cm^3
+  */
+  G4Material* freshWater = nist->FindOrBuildMaterial("G4_WATER");
+  G4Material* saltWater = new G4Material("SaltWater", 1.0132*g/cm3, 2);
+  saltWater->AddMaterial(freshWater, 0.982);
+  saltWater->AddMaterial(nist->FindOrBuildMaterial("G4_SODIUM_CHLORIDE"), 0.018);
+
+  G4Material* glass = nist-> FindOrBuildMaterial("G4_Pyrex_Glass");
 
   G4bool checkOverlaps = true;
 
-  G4double worldSizeXY = 1.2 * envSizeXY;
-  G4double worldSizeZ = 1.2 * envSizeZ;
   G4Material* worldMaterial = nist->FindOrBuildMaterial("G4_AIR");
-
-  auto solidWorld = new G4Box("World", 0.5 * worldSizeXY, 0.5 * worldSizeXY, 0.5 * worldSizeZ);
-
+  auto solidWorld = new G4Box("World", 30*cm, 20*cm, 20*cm);
   auto logicWorld = new G4LogicalVolume(solidWorld, worldMaterial, "World");
-
   auto physWorld = new G4PVPlacement(nullptr, G4ThreeVector(), logicWorld, "World", nullptr, false, 0, checkOverlaps);
 
-  auto solidEnv = new G4Box("Envelope", 0.5 * envSizeXY, 0.5 * envSizeXY, 0.5 * envSizeZ);
+  auto solidGlass = new G4Box("Glass", hx, hy, hz); // goes from -hx to hx
+  auto logicGlass = new G4LogicalVolume(solidGlass, glass, "Glass");
 
-  auto logicEnv = new G4LogicalVolume(solidEnv, envMaterial, "Envelope");
+  auto solidFreshWater = new G4Box("freshWater", ix, iy/2, iz);
+  auto logicFreshWater = new G4LogicalVolume(solidFreshWater, freshWater, "FreshWater");
 
-  new G4PVPlacement(nullptr, G4ThreeVector(), logicEnv, "Envelope", logicWorld, false, 0, checkOverlaps);
+  auto solidSaltWater = new G4Box("SaltWater", ix, iy/2, iz);
+  auto logicSaltWater = new G4LogicalVolume(solidSaltWater, saltWater, "SaltWater");
+
+  new G4PVPlacement(nullptr, G4ThreeVector(), logicGlass, "Glass", logicWorld, false, 0, checkOverlaps);
+  new G4PVPlacement(nullptr, G4ThreeVector(0, iy/2, 0), logicFreshWater, "FreshWater", logicGlass, false, 0, checkOverlaps);
+  new G4PVPlacement(nullptr, G4ThreeVector(0, -iy/2, 0), logicSaltWater, "SaltWater", logicGlass, false, 0, checkOverlaps);
+
+  fScoringVolume = logicFreshWater;
 
   return physWorld;
 }

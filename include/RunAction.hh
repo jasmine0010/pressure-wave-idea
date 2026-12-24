@@ -1,5 +1,5 @@
-#ifndef B1RUNACTION_H
-#define B1RUNACTION_H
+#ifndef TANKSIMRUNACTION_H
+#define TANKSIMRUNACTION_H
 
 #include "G4Accumulable.hh"
 #include "G4UserRunAction.hh"
@@ -7,7 +7,7 @@
 
 class G4Run;
 
-namespace B1
+namespace TankSim
 {
 
 class RunAction : public G4UserRunAction
