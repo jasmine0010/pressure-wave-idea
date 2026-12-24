@@ -4,6 +4,7 @@ import math
 import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.axes_grid1 import make_axes_locatable
+from scipy.optimize import curve_fit
 
 CSV_FILE = "output/edep_y0.csv"
 N_EVENTS = 10000
@@ -15,6 +16,7 @@ CHARGE = 0.8e-9 # 0.8 nC
 def load_mesh(filename):
   data = np.loadtxt(filename, delimiter=",", comments="#")
   return data[:,3].reshape(NBINS)
+
 
 def to_dose(edep):
   energy_per_electron = edep / N_EVENTS
@@ -28,10 +30,37 @@ def to_dose(edep):
 
   return energy_per_pulse_J / voxel_mass
 
+
 def axis(ax):
   n = NBINS[ax]
   d = HALF_SIZE[ax] * 2 / n
   return -HALF_SIZE[ax] + (np.arange(n) + 0.5) * d
+
+
+def gauss(u, A, mu, sigma):
+  return A * np.exp(-(u - mu)**2 / (2 * sigma**2))
+
+
+def fit_width(dose, coords, beam_y=0.0, band_y=2.0):
+  x, y, z = coords
+  y_mask = np.abs(y - beam_y) <= band_y
+
+  sigmas, errs = [], []
+  for i in range(len(x)):
+    profile = dose[i, y_mask, :].mean(0) # that's y not x
+    p, cov = curve_fit(gauss, z, profile, p0=[profile.max(), 0.0, 5.0])
+    sigmas.append(abs(p[2]))
+    errs.append(np.sqrt(cov[2, 2]))
+
+  np.savetxt("output/sigma_vs_x_y0.csv", np.column_stack([x, sigmas, errs]), delimiter=",", header="x_mm,sigma_mm,sigma_err_mm")
+  return np.array(sigmas), np.array(errs)
+
+
+def highland(x, sigma0=5.0, cp=200.0, X0=360.8, x0=-95.0):
+  d = x - x0
+  theta0 = 13.6/cp * np.sqrt(d/X0) * (1 + 0.038 * np.log(d/X0))
+  return np.sqrt(sigma0**2 + (theta0 * d / np.sqrt(3))**2)
+
 
 def plot_dose(dose, coords):
   x, y, z = coords
@@ -41,7 +70,7 @@ def plot_dose(dose, coords):
   panels = [
     (x, y, dose[:, :, NBINS[2]//2], "x (mm)", "y (mm)", "side view (z = 0)"),
     (x, z, dose[:, NBINS[1]//2, :], "x (mm)", "z (mm)", "top view (y = 0)"),
-    (y, z, dose[NBINS[0]//2, :, :], "y (mm)", "z (mm)", "cross-section (x = 0)"),
+    (z, y, dose[NBINS[0]//2, :, :].T, "z (mm)", "y (mm)", "cross-section (x = 0)"),
   ]
   for ax, (h, v, s, xl, yl, t) in zip(axes, panels):
     im = ax.pcolormesh(h, v, s.T, shading="nearest", cmap="viridis")
@@ -57,7 +86,19 @@ def plot_dose(dose, coords):
 
   fig.tight_layout()
   fig.savefig("output/dose_y0.png", dpi=150)
-  plt.show()
+
+
+def plot_fit(coords):
+  x, y, z = coords
+  sigmas, errs = fit_width(dose, coords, beam_y=0.0)
+
+  fig, ax = plt.subplots()
+  ax.errorbar(x, sigmas, yerr=errs, fmt="o", ms=3, label="gaussian fit")
+  ax.plot(x, highland(x), label="highland prediction")
+  ax.set_xlabel("x (mm)")
+  ax.set_ylabel("beam σ in z (mm)")
+  ax.legend()
+  fig.savefig("output/sigma_vs_x_y0.png", dpi=150)
 
 
 if __name__ == "__main__":
@@ -65,3 +106,4 @@ if __name__ == "__main__":
   dose = to_dose(edep)
   coords = (axis(0), axis(1), axis(2))
   plot_dose(dose, coords)
+  plot_fit(coords)
