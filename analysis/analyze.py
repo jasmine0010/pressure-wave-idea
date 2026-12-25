@@ -5,7 +5,6 @@ import csv
 import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.axes_grid1 import make_axes_locatable
-from scipy.optimize import curve_fit
 
 
 N_EVENTS = 1000000
@@ -51,27 +50,6 @@ def axis(ax):
 def gauss(u, A, mu, sigma):
   return A * np.exp(-(u - mu)**2 / (2 * sigma**2))
 
-"""
-def fit_width(dose, coords, beam_y=0.0, band_y=2.0):
-  x, y, z = coords
-  y_mask = np.abs(y - beam_y) <= band_y
-
-  sigmas, errs = [], []
-  for i in range(len(x)):
-    profile = dose[i, y_mask, :].mean(0) # that's y not x
-    p, cov = curve_fit(gauss, z, profile, p0=[profile.max(), 0.0, 5.0])
-    sigmas.append(abs(p[2]))
-    errs.append(np.sqrt(cov[2, 2]))
-
-  np.savetxt("output/sigma_vs_x_y0.csv", np.column_stack([x, sigmas, errs]), delimiter=",", header="x_mm,sigma_mm,sigma_err_mm")
-  return np.array(sigmas), np.array(errs)
-
-
-def highland(x, sigma0=5.0, cp=200.0, X0=360.8, x0=-95.0):
-  d = x - x0
-  theta0 = 13.6/cp * np.sqrt(d/X0) * (1 + 0.038 * np.log(d/X0))
-  return np.sqrt(sigma0**2 + (theta0 * d / np.sqrt(3))**2)
-"""
 
 def plot_dose(dose, coords, beam_y):
   x, y, z = coords
@@ -99,20 +77,6 @@ def plot_dose(dose, coords, beam_y):
   fig.savefig(f"output/dose_y{beam_y}.png", dpi=150)
   plt.close(fig)
 
-"""
-def plot_fit(dose, coords):
-  x = coords[0]
-  sigmas, errs = fit_width(dose, coords, beam_y=0.0)
-
-  fig, ax = plt.subplots()
-  ax.errorbar(x, sigmas, yerr=errs, fmt="o", ms=3, label="gaussian fit")
-  ax.plot(x, highland(x), label="highland prediction")
-  ax.set_xlabel("x (mm)")
-  ax.set_ylabel("beam σ in z (mm)")
-  ax.legend()
-  fig.savefig("output/sigma_vs_x_y0.png", dpi=150)
-  plt.close(fig)
-"""
 
 def summarize(h, dose, edep):
   entrance = dose[:5, NBINS[1]//2+h-1 : NBINS[1]//2+h+1, NBINS[1]//2-1:NBINS[1]//2+1].mean()
@@ -122,7 +86,7 @@ def summarize(h, dose, edep):
     "h_mm": h,
     "entrance_Gy": entrance,
     "exit_Gy": exit_,
-    "dT_mK": entrance / CP * 1000,
+    "dT_mK": entrance / CP * 1000,    # use fresh water for now but the two layers have diff cp
     "salt_energy_pct": salt_frac * 100
   }
 
