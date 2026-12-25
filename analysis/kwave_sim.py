@@ -101,5 +101,6 @@ def run(h, model, dx=1e-3):
 
 
 if __name__ == "__main__":
-  edep = load_mesh("output/edep_y15.csv")
-  run(15, "sharp", 1e-3)
+  for h in [15, 1, 0, -1, -15]:
+    print(f"--- h={h} mm ---")
+    run(h, "sharp")
