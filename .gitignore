@@ -1,1 +1,5 @@
 output/*.csv
+.venv-kwave/
+output/*.npz
+output/*.npy
+analysis/__pycache__/

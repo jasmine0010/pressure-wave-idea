@@ -81,7 +81,7 @@ def plot_dose(dose, coords, beam_y):
 def summarize(h, dose, edep):
   entrance = dose[:5, NBINS[1]//2+h-1 : NBINS[1]//2+h+1, NBINS[1]//2-1:NBINS[1]//2+1].mean()
   exit_ = dose[-5:, NBINS[1]//2+h-1 : NBINS[1]//2+h+1, NBINS[1]//2-1:NBINS[1]//2+1].mean()
-  salt_frac, fresh_frac = fresh_salt_split(edep)
+  salt_frac, _ = fresh_salt_split(edep)
   return {
     "h_mm": h,
     "entrance_Gy": entrance,
