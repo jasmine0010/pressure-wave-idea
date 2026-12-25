@@ -31,6 +31,7 @@ target_link_libraries(tanksim PRIVATE ${Geant4_LIBRARIES})
 #
 set(TANKSIM_SCRIPTS
   run.mac
+  height.mac
   )
 
 foreach(_script ${TANKSIM_SCRIPTS})

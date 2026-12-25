@@ -6,8 +6,7 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 from scipy.optimize import curve_fit
 
-CSV_FILE = "output/edep_y0.csv"
-N_EVENTS = 10000
+N_EVENTS = 1000000
 NBINS = (190, 100, 100)
 HALF_SIZE = (95, 50, 50)
 DENSITY = 1000.0 # just use water for now (negligible difference)
@@ -31,6 +30,14 @@ def to_dose(edep):
   return energy_per_pulse_J / voxel_mass
 
 
+def fresh_salt_split(edep):
+  ny = NBINS[1]
+  salt = edep[:, :ny//2, :].sum()
+  fresh = edep[:, ny//2:, :].sum()
+  total = salt + fresh
+  return salt/total, fresh/total
+
+
 def axis(ax):
   n = NBINS[ax]
   d = HALF_SIZE[ax] * 2 / n
@@ -40,7 +47,7 @@ def axis(ax):
 def gauss(u, A, mu, sigma):
   return A * np.exp(-(u - mu)**2 / (2 * sigma**2))
 
-
+"""
 def fit_width(dose, coords, beam_y=0.0, band_y=2.0):
   x, y, z = coords
   y_mask = np.abs(y - beam_y) <= band_y
@@ -60,9 +67,9 @@ def highland(x, sigma0=5.0, cp=200.0, X0=360.8, x0=-95.0):
   d = x - x0
   theta0 = 13.6/cp * np.sqrt(d/X0) * (1 + 0.038 * np.log(d/X0))
   return np.sqrt(sigma0**2 + (theta0 * d / np.sqrt(3))**2)
+"""
 
-
-def plot_dose(dose, coords):
+def plot_dose(dose, coords, beam_y):
   x, y, z = coords
   ratios = [len_v / len_h for len_h, len_v in [(NBINS[0], NBINS[1]), (NBINS[0], NBINS[2]), (NBINS[1], NBINS[2])]]
   fig, axes = plt.subplots(3, 1, figsize=(5, 5 * sum(ratios)), gridspec_kw={"height_ratios": ratios})
@@ -85,11 +92,12 @@ def plot_dose(dose, coords):
   axes[2].axhline(0, color="white", lw=0.8, ls="--")
 
   fig.tight_layout()
-  fig.savefig("output/dose_y0.png", dpi=150)
+  fig.savefig(f"output/dose_y{beam_y}.png", dpi=150)
+  plt.close(fig)
 
-
-def plot_fit(coords):
-  x, y, z = coords
+"""
+def plot_fit(dose, coords):
+  x = coords[0]
   sigmas, errs = fit_width(dose, coords, beam_y=0.0)
 
   fig, ax = plt.subplots()
@@ -99,11 +107,27 @@ def plot_fit(coords):
   ax.set_ylabel("beam σ in z (mm)")
   ax.legend()
   fig.savefig("output/sigma_vs_x_y0.png", dpi=150)
-
+  plt.close(fig)
+"""
 
 if __name__ == "__main__":
-  edep = load_mesh(CSV_FILE)
-  dose = to_dose(edep)
-  coords = (axis(0), axis(1), axis(2))
-  plot_dose(dose, coords)
-  plot_fit(coords)
+  rows=[]
+  fig, ax = plt.subplots()
+  for h in [15, 1, 0, -1, -15]:
+    edep = load_mesh(f"output/edep_y{h}.csv")
+    dose = to_dose(edep)
+    coords = (axis(0), axis(1), axis(2))
+    plot_dose(dose, coords, h)
+    
+    salt_energy_frac, fresh_energy_frac = fresh_salt_split(edep)
+    rows.append((h, salt_energy_frac, fresh_energy_frac))
+    
+    ax.plot(coords[1], edep.sum(axis=(0, 2)) / N_EVENTS, label=f"{h:+d} mm")
+  
+  ax.set_xlabel("y (mm)")
+  ax.set_ylabel("energy per electron per mm (MeV)")
+  ax.axvline(0, color="gray", lw=0.8, ls="--")
+  ax.legend()
+  fig.savefig("output/y_profiles.png", dpi=150)
+  
+  np.savetxt("output/split.csv", rows)
