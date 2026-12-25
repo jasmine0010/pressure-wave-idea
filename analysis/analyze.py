@@ -1,16 +1,20 @@
 # run: py -3.14 analysis/analyze.py
 
 import math
+import csv
 import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 from scipy.optimize import curve_fit
+
 
 N_EVENTS = 1000000
 NBINS = (190, 100, 100)
 HALF_SIZE = (95, 50, 50)
 DENSITY = 1000.0 # just use water for now (negligible difference)
 CHARGE = 0.8e-9 # 0.8 nC
+CP = 4200.0
+
 
 def load_mesh(filename):
   data = np.loadtxt(filename, delimiter=",", comments="#")
@@ -110,6 +114,19 @@ def plot_fit(dose, coords):
   plt.close(fig)
 """
 
+def summarize(h, dose, edep):
+  entrance = dose[:5, NBINS[1]//2+h-1 : NBINS[1]//2+h+1, NBINS[1]//2-1:NBINS[1]//2+1].mean()
+  exit_ = dose[-5:, NBINS[1]//2+h-1 : NBINS[1]//2+h+1, NBINS[1]//2-1:NBINS[1]//2+1].mean()
+  salt_frac, fresh_frac = fresh_salt_split(edep)
+  return {
+    "h_mm": h,
+    "entrance_Gy": entrance,
+    "exit_Gy": exit_,
+    "dT_mK": entrance / CP * 1000,
+    "salt_energy_pct": salt_frac * 100
+  }
+
+
 if __name__ == "__main__":
   rows=[]
   fig, ax = plt.subplots()
@@ -118,16 +135,21 @@ if __name__ == "__main__":
     dose = to_dose(edep)
     coords = (axis(0), axis(1), axis(2))
     plot_dose(dose, coords, h)
-    
-    salt_energy_frac, fresh_energy_frac = fresh_salt_split(edep)
-    rows.append((h, salt_energy_frac, fresh_energy_frac))
-    
+    salt_frac, fresh_frac = fresh_salt_split(edep)
     ax.plot(coords[1], edep.sum(axis=(0, 2)) / N_EVENTS, label=f"{h:+d} mm")
+    rows.append(summarize(h, dose, edep))
   
   ax.set_xlabel("y (mm)")
   ax.set_ylabel("energy per electron per mm (MeV)")
   ax.axvline(0, color="gray", lw=0.8, ls="--")
   ax.legend()
   fig.savefig("output/y_profiles.png", dpi=150)
-  
-  np.savetxt("output/split.csv", rows)
+
+  with open("output/summary.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+    writer.writeheader()
+    writer.writerows(rows)
+
+  print(f"{'h (mm)':>7} {'entr (Gy)':>10} {'exit (Gy)':>10} {'dT (mK)':>8} {'salt %':>7}")
+  for r in rows:
+      print(f"{r['h_mm']:>+7d} {r['entrance_Gy']:>10.3f} {r['exit_Gy']:>10.3f} {r['dT_mK']:>8.3f} {r['salt_energy_pct']:>7.1f}")
