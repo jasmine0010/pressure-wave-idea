@@ -2,7 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import gsw
 import csv
-from scipy.special import erfc
+from scipy.ndimage import gaussian_filter1d
 from analyze import load_mesh, to_dose, DENSITY
 from kwave.data import Vector
 from kwave.kgrid import kWaveGrid
@@ -38,15 +38,13 @@ def get_coords():
   return r
 
 
-def salinity(model, y):
-  if model == "sharp":
-    return np.where(y < 0, S_SALT, 0.0)
-  return S_SALT * 0.5 * erfc(y / model)
+def salinity(y):
+  return np.where(y < 0, S_SALT, 0.0)
 
 
-def initial_pressure(edep, model):
+def initial_pressure(edep):
   H = to_dose(edep) * DENSITY
-  S = salinity(model, get_coords()[1])
+  S = salinity(get_coords()[1])
   G, _, _ = properties(S)
   p0 = G[None, :, None] * H
   p0 = np.pad(p0, ((10, 10), (10, 10), (5, 15)))
@@ -57,17 +55,17 @@ def boundary_width(t_sec):
   return 2 * np.sqrt(D_SALT * t_sec) * 1e3
 
 
-def run(h, model, dx=1e-3):
+def run(h, dx=1e-3):
   edep = load_mesh(f"output/edep_y{h}.csv")
   shape = (210, 120, 120)
   dx_mm = dx * 1e3
 
   y = dx_mm * (np.arange(120) - 59.5)
-  _, c, rho = properties(salinity(model, y))
+  _, c, rho = properties(salinity(y))
   c3d = np.broadcast_to(c[None, :, None], shape).astype(np.float32).copy()
   rho3d = np.broadcast_to(rho[None, :, None], shape).astype(np.float32).copy()
 
-  p0 = initial_pressure(edep, model)
+  p0 = initial_pressure(edep)
 
   mask = np.zeros(shape, dtype=bool)
   mask[104:106, 59:61, 105] = True
@@ -89,9 +87,10 @@ def run(h, model, dx=1e-3):
   ax.set_ylabel("pressure (Pa)")
   ax.set_title(f"h = {h} mm")
   fig.tight_layout()
-  fig.savefig(f"output/pt_{model}_y{h}.png", dpi=150)
+  fig.savefig(f"output/pt_y{h}.png", dpi=150)
+  plt.close(fig)
 
-  with open(f"output/pt_{model}_y{h}.csv", "w", newline="") as f:
+  with open(f"output/pt_y{h}.csv", "w", newline="") as f:
     writer = csv.writer(f)
     writer.writerow(["time_us", "pressure_Pa"])
     for ti, pi in zip(t, p):
@@ -101,6 +100,15 @@ def run(h, model, dx=1e-3):
 
 
 if __name__ == "__main__":
+  fig, ax = plt.subplots()
   for h in [15, 1, 0, -1, -15]:
     print(f"--- h={h} mm ---")
-    run(h, "sharp")
+    t, p = run(h)
+    dt = t[1] - t[0]
+    p_smooth = gaussian_filter1d(p, 0.7e-6 / dt)
+    ax.plot(t*1e6, p_smooth, label=f"{h:+d} mm")
+  ax.set_xlabel("time (µs)")
+  ax.set_ylabel("pressure (Pa)")
+  ax.legend()
+  fig.tight_layout()
+  fig.savefig(f"output/pt_y_all.png", dpi=150)
