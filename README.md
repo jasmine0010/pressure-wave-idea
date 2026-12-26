@@ -1,6 +1,6 @@
 ### Pressure wave idea
 
-Simulation of 200MeV electron pulse between a fresh water and salt water layer, at 2℃. The salt water layer expands while the fresh water layer shrinks, sending pressure waves of opposite signs. A hydrophone 5cm away detects the pressure waves.
+Simulation of a 200 MeV electron pulse moving along the boundary between a fresh water and salt water layer, at 2℃. The salt water layer expands while the fresh water layer shrinks, sending pressure waves of opposite signs. A hydrophone 5cm away detects the pressure waves.
 
 DetectorConstruction.cc (Geometry) + PrimaryGeneratorAction.cc (Beam) --> edep.csv --> analyze.py + kwave_sim.py (PDE)
 
