@@ -38,7 +38,7 @@ py -3.13 -m venv .venv-kwave
 .\.venv-kwave\Scripts\python.exe analysis/test_sphere.py
 ```
 
-<br><br>
+<br>
 
 ### Geant4
 #### DetectorConstruction.cc (Geometry)
@@ -80,7 +80,7 @@ Electron beam
 
 Physics list: FTFP_BERT, EM option 4
 
-<br><br>
+<br>
 
 ### Python
 
