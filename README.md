@@ -100,8 +100,8 @@ Everything is computed for each voxel (therefore 3D array). To keep it concise, 
 
 ```
 dose[i,j,k] (Gy) = edep[i,j,k] / N_EVENTS * (CHARGE / e) * 1.602e-13 / (DENSITY * V_voxel)
-                     <   MeV per   >    < electrons >  < convert >  < voxel mass (kg) >
-                        electron          per pulse       to J
+                     <   MeV per   >       < electrons >  < convert >  < voxel mass (kg) >
+                        electron             per pulse       to J
                          
                         < energy (MeV) per pulse >
 ```
