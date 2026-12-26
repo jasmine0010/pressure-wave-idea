@@ -38,6 +38,8 @@ py -3.13 -m venv .venv-kwave
 .\.venv-kwave\Scripts\python.exe analysis/test_sphere.py
 ```
 
+<br><br>
+
 ### Geant4
 #### DetectorConstruction.cc (Geometry)
 Wall thickness: 5mm (pyrex glass)
@@ -48,6 +50,7 @@ World dimensions: 60cm x 40cm x 40cm (air)
 
 Layers: fresh water above, salt water below (both 19cm x 7.5cm x 15cm because glass is 5mm)
 
+<br>
 
 Water (built-in)
 
@@ -60,6 +63,7 @@ Salt water
 
 (NaCl is 39.3% Na and 60.7% Cl)
 
+<br>
 
 #### PrimaryGeneratorAction.cc (Particles)
 
@@ -70,11 +74,13 @@ Electron beam
 - 5cm away from tank (starts at x = -15cm)
 - 5mm spread (Gaussian, for y and z directions)
 
+<br>
 
 #### tanksim.cc
 
 Physics list: FTFP_BERT, EM option 4
 
+<br><br>
 
 ### Python
 
@@ -128,6 +134,7 @@ The function splits edep into a fresh water layer and a salt water layer at y = 
 Returns the center (mm) of each voxel along that axis, with 0 being the center of the mesh.
 E.g. for axis(0), it returns -94.5, -93.5, ... 93.5, 94.5 mm
 
+<br>
 
 #### test_sphere.py
 
@@ -139,6 +146,7 @@ p(r, t) = p_0(r - ct) / (2r) when |r - ct| < a, otherwise 0
 t is a 1D array containing all times, obtained from Nt (number of steps) and dt (time step) that the library gives.
 The final plot should show a simulated curve similar to the idealized curve.
 
+<br>
 
 #### kwave_sim.py
 
@@ -184,6 +192,7 @@ Where:
 - t_end: when the simulation should end (in this case 70µs)
 It outputs pt_y{h}.csv, containing the measured pressure at each time, and pt_y{h}.png, measured pressure plotted against time.
 
+<br>
 
 #### run.mac
 
@@ -195,6 +204,7 @@ It outputs pt_y{h}.csv, containing the measured pressure at each time, and pt_y{
 - `/score/quantity/energyDeposit eDep MeV`: tell scoring mesh to record deposited energy in MeV
 - `/control/foreach height.mac h "15 1 0 -1 -15"`: loop that runs the height.mac macro for each height
 
+<br>
 
 #### height.mac
 
