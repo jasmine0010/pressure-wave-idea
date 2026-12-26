@@ -28,7 +28,7 @@ mask = np.zeros((N, N, N), dtype=bool)
 mask[88, 48, 48] = True
 sensor = kSensor(mask=mask)
 
-kgrid.makeTime(c, t_end=22e-6)
+kgrid.makeTime(c, t_end=2.5e-5)
 
 res = kspaceFirstOrder(kgrid, medium, source, sensor, backend="python", dtype=np.float32)
 p_kw = res["p"][0]

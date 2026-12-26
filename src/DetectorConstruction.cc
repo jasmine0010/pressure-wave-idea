@@ -53,8 +53,6 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
   new G4PVPlacement(nullptr, G4ThreeVector(0, iy/2, 0), logicFreshWater, "FreshWater", logicGlass, false, 0, checkOverlaps);
   new G4PVPlacement(nullptr, G4ThreeVector(0, -iy/2, 0), logicSaltWater, "SaltWater", logicGlass, false, 0, checkOverlaps);
 
-  fScoringVolume = logicFreshWater;
-
   return physWorld;
 }
 

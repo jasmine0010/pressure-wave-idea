@@ -3,3 +3,4 @@ output/*.csv
 output/*.npz
 output/*.npy
 analysis/__pycache__/
+build/

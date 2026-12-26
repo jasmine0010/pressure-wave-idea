@@ -47,10 +47,6 @@ def axis(ax):
   return -HALF_SIZE[ax] + (np.arange(n) + 0.5) * d
 
 
-def gauss(u, A, mu, sigma):
-  return A * np.exp(-(u - mu)**2 / (2 * sigma**2))
-
-
 def plot_dose(dose, coords, beam_y):
   x, y, z = coords
   ratios = [len_v / len_h for len_h, len_v in [(NBINS[0], NBINS[1]), (NBINS[0], NBINS[2]), (NBINS[1], NBINS[2])]]

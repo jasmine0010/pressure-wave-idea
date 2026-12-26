@@ -51,10 +51,6 @@ def initial_pressure(edep):
   return p0
 
 
-def boundary_width(t_sec):
-  return 2 * np.sqrt(D_SALT * t_sec) * 1e3
-
-
 def run(h, dx=1e-3):
   edep = load_mesh(f"output/edep_y{h}.csv")
   shape = (210, 120, 120)
@@ -71,7 +67,7 @@ def run(h, dx=1e-3):
   mask[104:106, 59:61, 105] = True
 
   kgrid = kWaveGrid(Vector(list(shape)), Vector([dx, dx, dx]))
-  kgrid.makeTime(c3d, t_end=70e-6)
+  kgrid.makeTime(c3d, t_end=7.0e-5)
   medium = kWaveMedium(sound_speed=c3d, density=rho3d)
   source = kSource()
   source.p0 = p0
