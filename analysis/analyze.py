@@ -12,7 +12,7 @@ NBINS = (190, 100, 100)
 HALF_SIZE = (95, 50, 50)
 DENSITY = 1000.0 # just use water for now (negligible difference)
 CHARGE = 0.8e-9 # 0.8 nC
-CP = 4200.0
+CP = 4213.0
 
 
 def load_mesh(filename):

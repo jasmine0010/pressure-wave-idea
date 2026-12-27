@@ -19,14 +19,12 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
   /*
     18g salt per kg salt water stated in doc -> 18/1000=0.018 salt mass fraction, 1-0.018=0.982 water
 
-    salt dissolves so the real amount of volume it adds is less than its original volume
-    assuming 1000g salt water and dissolved salt takes up 60% of its original volume
-    1000 / [(18/2.16)*0.6 + 982] ~= 1.0132 g/cm^3
+    1.0143 g/cm^3 comes from gsw.rho_t_exact(18, 2, 0)
 
-    NaCl molecule is 39.3% Na and 60.7% Cl by mass -> multiply by 0.018 for fraction in salt water
+    NaCl molecule is 39.3% Na and 60.7% Cl by mass
   */
   G4Material* freshWater = nist->FindOrBuildMaterial("G4_WATER");
-  G4Material* saltWater = new G4Material("SaltWater", 1.0132*g/cm3, 3);
+  G4Material* saltWater = new G4Material("SaltWater", 1.0143*g/cm3, 3);
   saltWater->AddMaterial(freshWater, 0.982);
   saltWater->AddElement(nist->FindOrBuildElement("Na"), 0.00708);
   saltWater->AddElement(nist->FindOrBuildElement("Cl"), 0.01092);
