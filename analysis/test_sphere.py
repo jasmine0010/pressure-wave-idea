@@ -10,7 +10,7 @@ from kwave.kspaceFirstOrder import kspaceFirstOrder
 
 N = 96
 dx = 0.5e-3
-c = 1424.0
+c = 1424.0 # halfway between salt and fresh water
 a = 5e-3
 r = 20e-3
 p0 = 1.0
@@ -31,13 +31,13 @@ sensor = kSensor(mask=mask)
 kgrid.makeTime(c, t_end=2.5e-5)
 
 res = kspaceFirstOrder(kgrid, medium, source, sensor, backend="python", dtype=np.float32)
-p_kw = res["p"][0]
+p = res["p"][0]
 t = np.arange(kgrid.Nt) * kgrid.dt
 
 p_exact = np.where(np.abs(r - c*t) < a, p0 * (r - c*t) / (2*r), 0.0)
 
 fig, ax = plt.subplots()
 ax.plot(t*1e6, p_exact, label="exact")
-ax.plot(t*1e6, p_kw, label="k-Wave")
+ax.plot(t*1e6, p, label="k-Wave")
 fig.tight_layout()
 fig.savefig("output/sphere_test.png", dpi=150)

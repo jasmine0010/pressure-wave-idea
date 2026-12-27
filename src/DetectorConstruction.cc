@@ -41,7 +41,7 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
   auto solidGlass = new G4Box("Glass", hx, hy, hz); // goes from -hx to hx
   auto logicGlass = new G4LogicalVolume(solidGlass, glass, "Glass");
 
-  auto solidFreshWater = new G4Box("freshWater", ix, iy/2, iz);
+  auto solidFreshWater = new G4Box("FreshWater", ix, iy/2, iz);
   auto logicFreshWater = new G4LogicalVolume(solidFreshWater, freshWater, "FreshWater");
 
   auto solidSaltWater = new G4Box("SaltWater", ix, iy/2, iz);

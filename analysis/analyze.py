@@ -49,7 +49,9 @@ def axis(ax):
 
 def plot_dose(dose, coords, beam_y):
   x, y, z = coords
-  ratios = [len_v / len_h for len_h, len_v in [(NBINS[0], NBINS[1]), (NBINS[0], NBINS[2]), (NBINS[1], NBINS[2])]]
+  ratios = []
+  for len_h, len_v in [(NBINS[0], NBINS[1]), (NBINS[0], NBINS[2]), (NBINS[2], NBINS[1])]:
+    ratios.append(len_v / len_h)
   fig, axes = plt.subplots(3, 1, figsize=(5, 5 * sum(ratios)), gridspec_kw={"height_ratios": ratios})
 
   panels = [
@@ -82,7 +84,7 @@ def summarize(h, dose, edep):
     "h_mm": h,
     "entrance_Gy": entrance,
     "exit_Gy": exit_,
-    "dT_mK": entrance / CP * 1000,    # use fresh water for now but the two layers have diff cp
+    "dT_mK": entrance / CP * 1000, # dose/c_p (K -> mK)
     "salt_energy_pct": salt_frac * 100
   }
 
@@ -109,7 +111,3 @@ if __name__ == "__main__":
     writer = csv.DictWriter(f, fieldnames=rows[0].keys())
     writer.writeheader()
     writer.writerows(rows)
-
-  print(f"{'h (mm)':>7} {'entr (Gy)':>10} {'exit (Gy)':>10} {'dT (mK)':>8} {'salt %':>7}")
-  for r in rows:
-      print(f"{r['h_mm']:>+7d} {r['entrance_Gy']:>10.3f} {r['exit_Gy']:>10.3f} {r['dT_mK']:>8.3f} {r['salt_energy_pct']:>7.1f}")

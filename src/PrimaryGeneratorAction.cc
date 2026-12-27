@@ -22,7 +22,7 @@ PrimaryGeneratorAction::PrimaryGeneratorAction()
   G4ParticleDefinition* particle = particleTable->FindParticle(particleName = "e-");
   fParticleGun->SetParticleDefinition(particle);
   fParticleGun->SetParticleMomentumDirection(G4ThreeVector(1., 0., 0.));
-  fParticleGun->SetParticleEnergy(200. * MeV);
+  fParticleGun->SetParticleEnergy(200.*MeV);
 
   fMessenger = new G4GenericMessenger(this, "/tank/", "tank controls");
   fMessenger->DeclarePropertyWithUnit("beamY", "mm", fBeamY, "beam height above boundary (can be negative)");
